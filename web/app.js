@@ -164,10 +164,11 @@ function note(){
   try{
    const result=await api('gift',{name,message,id,color})
    room=result;finish();render()
-   popup(tr('Gift sealed ✦','ስጦታዎ ታሽጓል'),'<p>'+tr('Thank you! I’ll open your note on Gena morning.','አመሰግናለሁ! መልዕክትዎን የገና ዕለት ጠዋት እከፍታለሁ።')+'</p><p style="border:1px solid #f4cf834d;border-radius:16px;padding:18px 14px;text-align:center;background:#f4cf830a"><strong style="color:#ffda94">✦ '+tr('Melkam Gena!','መልካም ገና!')+' ✦</strong><br>'+tr('May your home be filled with peace and joy.','ቤትዎ በሰላምና በደስታ ይሞላ።')+'</p><button id=done class=primary>'+tr('See the island','ደሴቱን ይመልከቱ')+'</button>')
+   popup(tr('Gift sealed ✦','ስጦታዎ ታሽጓል'),'<p>'+tr('Thank you! I’ll open your note on Gena morning.','አመሰግናለሁ! መልዕክትዎን የገና ዕለት ጠዋት እከፍታለሁ።')+'</p><button id=done class=primary>'+tr('See the island','ደሴቱን ይመልከቱ')+'</button>')
    if(result.tipAmounts?.length){
     const form=document.createElement('form')
-    form.innerHTML='<label>'+tr('Optional tip for Etsub','ለእጹብ የፈቃድ ስጦታ')+'<select name="amount"></select></label><button>'+tr('Continue to Jami','ወደ Jami ይቀጥሉ')+'</button><p role="status"></p>'
+    form.style.cssText='border:1px solid #f4cf834d;border-radius:16px;padding:14px;margin-bottom:16px;background:#f4cf830a'
+    form.innerHTML='<label>'+tr('Optional Jami tip for Etsub','ለእጹብ የፈቃድ ስጦታ')+'<select name="amount"></select></label><button>'+tr('Continue to Jami','ወደ Jami ይቀጥሉ')+'</button><p role="status"></p>'
     for(const value of result.tipAmounts)form.elements.amount.add(new Option(value+tr(' ETB',' ብር'),value))
     $('#done').before(form)
     form.onsubmit=async event=>{
