@@ -168,22 +168,32 @@ function note(){
    if(result.tipAmounts?.length){
     const form=document.createElement('form')
     form.style.cssText='border:1px solid #f4cf834d;border-radius:16px;padding:14px;margin-bottom:16px;background:#f4cf830a'
-    form.innerHTML='<label>'+tr('Optional Jami tip for Etsub','ለእጹብ የፈቃድ ስጦታ')+'<select name="amount"></select></label><button>'+tr('Continue to Jami','ወደ Jami ይቀጥሉ')+'</button><p role="status"></p>'
-    for(const value of result.tipAmounts)form.elements.amount.add(new Option(value+tr(' ETB',' ብር'),value))
+    form.innerHTML='<label>'+tr('Optional Jami tip for Etsub','ለእጹብ የፈቃድ ስጦታ')+'<select name="preset"></select></label><label hidden>'+tr('Custom amount (ETB, minimum 1,000)','የስጦታ መጠን (ቢያንስ 1,000 ብር)')+'<input name="custom" type="number" min="1000" step="1" inputmode="numeric" required disabled></label><button>'+tr('Continue to Jami','ወደ Jami ይቀጥሉ')+'</button><p role="status"></p>'
+    for(const value of result.tipAmounts)form.elements.preset.add(new Option(value+tr(' ETB',' ብር'),value))
+    const {preset,custom}=form.elements
+    preset.add(new Option(tr('Custom amount','ሌላ መጠን'),'custom'))
+    preset.onchange=()=>{
+     custom.disabled=custom.parentElement.hidden=preset.value!=='custom'
+     custom.parentElement.style.display=custom.disabled?'none':'block'
+     if(!custom.disabled)custom.focus()
+    }
+    preset.onchange()
     $('#done').before(form)
     form.onsubmit=async event=>{
      event.preventDefault()
      const button=form.querySelector('button')
      if(button.disabled)return
-     button.disabled=form.elements.amount.disabled=true
+     const amount=preset.value==='custom'?custom.valueAsNumber:Number(preset.value)
+     button.disabled=preset.disabled=custom.disabled=true
      const status=form.querySelector('p')
      status.textContent=tr('Opening Jami…','Jami በመክፈት ላይ…')
      try{
-      const {checkoutUrl}=await api('tip',{id,amount:Number(form.elements.amount.value)})
+      const {checkoutUrl}=await api('tip',{id,amount})
       if(modal.open&&form.isConnected)location.assign(checkoutUrl)
      }catch{
       status.textContent=tr('Your gift is saved. Jami is unavailable. Try again or skip.','ስጦታዎ ተቀምጧል። Jami አልተገኘም። ይድገሙ ወይም ይለፉ።')
-      button.disabled=form.elements.amount.disabled=false
+      button.disabled=preset.disabled=false
+      custom.disabled=preset.value!=='custom'
      }
     }
    }
